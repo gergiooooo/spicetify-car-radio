@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Car Radio",
+    "description": "A retro car radio for Spotify with a dot-matrix display, beat LEDs and sing-along lyrics.",
+    "preview": "previews/carRadio.png",
+    "main": "carRadio.js",
+    "readme": "README.md",
+    "authors": [
+      {
+        "name": "gergiooooo",
+        "url": "https://github.com/gergiooooo"
+      }
+    ],
+    "tags": [
+      "retro",
+      "visualizer",
+      "lyrics",
+      "player"
+    ]
+  }
+]
