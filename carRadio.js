@@ -1,7 +1,7 @@
 // NAME: Car Radio
 // AUTHOR: gergiooooo
 // DESCRIPTION: A retro car radio for Spotify with a dot-matrix display, beat LEDs and sing-along lyrics.
-// VERSION: 14
+// VERSION: 15
 // LICENSE: MIT
 // Lyrics are loaded from lrclib.net (title, artist, album and length are sent). Turn sing-along off to send nothing.
 (function CarRadio() {
@@ -2495,11 +2495,13 @@
     raf = 0;
     if (!isOpen) return;
     raf = requestAnimationFrame(frame);
-    if (document.hidden || !document.hasFocus()) { lastT = now; return; }
+    if (document.hidden) { lastT = now; return; }
+    const slow = !document.hasFocus();
+    if (slow && now - lastT < 31) return;
     const ms = Math.max(0, now - lastT), dt = Math.min(0.1, ms / 1000);
     lastT = now;
     bootT += dt;
-    judge(ms, now);
+    if (!slow) judge(ms, now);
     const ledDip = stepTheme(dt);
 
     const live = playing() && !closing;
@@ -2939,5 +2941,5 @@
   setWinter(S.winter, false);
   applyTheme();
   addLauncher();
-  log("v14 loaded – Ctrl+Alt+R opens the car radio, L = sing mode");
+  log("v15 geladen – Strg+Alt+R schaltet das Autoradio ein, L = Sing-Modus");
 })();
