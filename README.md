@@ -2,7 +2,14 @@
 
 ![Car Radio](previews/carRadio.png)
 
-A retro car radio with a dot-matrix display, beat LEDs and sing-along lyrics. It has several radio faces and 10 colour presets.
+A retro car radio with a dot-matrix display, beat LEDs and sing-along lyrics. It has five radio faces, 10 colour presets and ten display modes.
+
+![Night drive mode](previews/night.png)
+
+New: NIGHT DRIVE. A neon road that speeds up on the beat, mountains made of the spectrum and a sun that works as a level meter. Press M to switch modes.
+
+If you like Car Radio, a star on this page helps other people find it. Ideas and bugs: open an [issue](../../issues).
+
 
 Open it:
 - Click the Car Radio button in the Spotify bar.

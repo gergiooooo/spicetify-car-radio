@@ -1,7 +1,7 @@
 // NAME: Car Radio
 // AUTHOR: gergiooooo
 // DESCRIPTION: A retro car radio for Spotify with a dot-matrix display, beat LEDs and sing-along lyrics.
-// VERSION: 15
+// VERSION: 16
 // LICENSE: MIT
 // Lyrics are loaded from lrclib.net (title, artist, album and length are sent). Turn sing-along off to send nothing.
 (function CarRadio() {
@@ -17,10 +17,10 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   const KEY = "car-radio-v1";
-  const MODES = ["3d", "tunnel", "arc", "hex", "curve", "dolphin", "bars", "mirror", "meter", "demo"];
+  const MODES = ["3d", "night", "tunnel", "arc", "hex", "curve", "dolphin", "bars", "mirror", "meter", "demo"];
   const DEMO_LIST = MODES.filter((m) => m !== "demo");
   const MODE_NAME = {
-    "3d": "3D SPECTRUM", tunnel: "TUNNEL", arc: "ARC", hex: "HEX", curve: "CURVE", dolphin: "DOLPHIN",
+    "3d": "3D SPECTRUM", night: "NIGHT DRIVE", tunnel: "TUNNEL", arc: "ARC", hex: "HEX", curve: "CURVE", dolphin: "DOLPHIN",
     bars: "BARS", mirror: "MIRROR", meter: "LEVEL", demo: "DEMO",
   };
 
@@ -1890,6 +1890,39 @@
     ctx.restore();
   }
 
+  let road = 0, sunL = 0;
+  function drawNight(bg, dt) {
+    const vx = 300, hz = 196, bot = 272, SUN = 15, r = 62, cy = 186;
+    const sunRow = (j) => { const y = hz - 5 - j * 4.6; const q = r * r - (y - cy) * (y - cy); if (q > 0) { const h = Math.sqrt(q); ctx.rect(vx - h, y, h * 2, 3.1); } };
+    const peaksRow = (i, s, a, b) => { const x = vx + s * (76 + i * 23.5); for (let j = a; j < b; j++) ctx.rect(s > 0 ? x : x - 20, hz - 6 - j * 6.4, 20, 4.6); };
+    const N = 9, ROWS = 15, rowsOf = (v) => Math.round(clamp(v, 0, 1) * ROWS);
+    if (bg) {
+      ctx.fillStyle = pal.ghost; ctx.beginPath();
+      for (let j = 0; j < SUN; j++) sunRow(j);
+      for (let i = 0; i < N; i++) for (const s of [-1, 1]) peaksRow(i, s, 0, ROWS);
+      ctx.fill();
+      return;
+    }
+    road = (road + dt * (0.5 + 1.1 * E + 2.4 * kickE)) % 1;
+    let m = 0; for (let i = 0; i < NB; i++) m += bands[i]; m = clamp(m / NB * 1.5 + 0.25 * kickE, 0, 1);
+    sunL += (m - sunL) * (1 - Math.exp(-dt / (m > sunL ? 0.03 : 0.16)));
+    for (let j = 0, n = Math.round(sunL * SUN); j < n; j++) { ctx.fillStyle = segColor(j / (SUN - 1)); ctx.beginPath(); sunRow(j); ctx.fill(); }
+    for (let j = 0; j < ROWS; j++) {
+      ctx.beginPath(); let any = false;
+      for (let i = 0; i < N; i++) for (const s of [-1, 1]) if (rowsOf(bands[Math.min(NB - 1, i * 2 + (s > 0 ? 1 : 0))]) > j) { peaksRow(i, s, j, j + 1); any = true; }
+      if (any) { ctx.fillStyle = segColor(j / (ROWS - 1)); ctx.fill(); }
+    }
+
+    ctx.strokeStyle = pal.txt; ctx.globalAlpha = 0.55 + 0.45 * kickE; ctx.lineWidth = 1.3; ctx.beginPath();
+    ctx.moveTo(0, hz); ctx.lineTo(600, hz);
+    for (let k = 0; k < 9; k++) { const y = hz + (bot - hz) * Math.pow((k + road) / 9, 2.1); ctx.moveTo(0, y); ctx.lineTo(600, y); }
+    for (let k = -9; k <= 9; k++) if (k) { ctx.moveTo(vx + k * 11, hz); ctx.lineTo(vx + k * 74, bot); }
+    ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = pal.peak; ctx.beginPath();
+    for (let k = 0; k < 9; k += 2) { const a = Math.pow((k + road) / 9, 2.1), b = Math.pow(Math.min(1, (k + road + 0.8) / 9), 2.1), y0 = hz + (bot - hz) * a, y1 = hz + (bot - hz) * b; ctx.moveTo(vx - 0.5 - 5 * a, y0); ctx.lineTo(vx + 0.5 + 5 * a, y0); ctx.lineTo(vx + 0.5 + 5 * b, y1); ctx.lineTo(vx - 0.5 - 5 * b, y1); }
+    ctx.fill();
+  }
+
   function drawTunnel(bg, prog) {
     const vx = 300, vy = 150, half = 10, SN = 12, DZ = 0.55, TH = 0.32, zMax = 1 + half * DZ;
     const yF = (z) => vy + (256 - vy) / z, yT = (z) => vy - (vy - 90) / z, xW = (z, s) => vx + (s * 272) / z;
@@ -2335,6 +2368,7 @@
     ctx.scale(sc, sc);
     ctx.translate(0, -84);
     if (m === "3d") draw3D(bg);
+    else if (m === "night") drawNight(bg, dt);
     else if (m === "tunnel") drawTunnel(bg, prog);
     else if (m === "arc") drawArc(bg);
     else if (m === "hex") drawHex(bg);
